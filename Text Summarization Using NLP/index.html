@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Text Summarizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Animated Background -->
+        <div class="background-overlay">
+            <div class="gradient-orb orb-1"></div>
+            <div class="gradient-orb orb-2"></div>
+            <div class="gradient-orb orb-3"></div>
+        </div>
+
+        <!-- Header -->
+        <header class="app-header animate-on-load" data-delay="0">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <div class="ai-symbol">
+                        <span>AI</span>
+                        <div class="pulse-ring"></div>
+                    </div>
+                </div>
+                <h1 class="main-title">AI Text Summarizer</h1>
+            </div>
+            <p class="subtitle animate-on-load" data-delay="200">Transform lengthy content into concise, intelligent summaries using advanced natural language processing</p>
+        </header>
+
+        <!-- Main Interface -->
+        <main class="main-content">
+            <!-- Input Section -->
+            <section class="input-panel glass-card animate-on-load" data-delay="400">
+                <div class="panel-header">
+                    <h3><span class="icon">📝</span>Input Text</h3>
+                    <div class="text-stats glow-text">
+                        <span id="charCount" class="counter">0</span> characters | <span id="wordCount" class="counter">0</span> words
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <div class="textarea-container">
+                        <textarea 
+                            id="inputText" 
+                            class="form-control text-input"
+                            placeholder="Paste or type your text here to generate an intelligent summary. The text should be at least 50 characters long for effective analysis..."
+                            rows="15"
+                        ></textarea>
+                        <div class="input-glow"></div>
+                    </div>
+                </div>
+
+                <div class="input-controls">
+                    <div class="button-group">
+                        <button class="btn btn--glass btn--sm interactive-btn" id="clearInput">
+                            <span class="btn-icon">🗑️</span>
+                            Clear
+                        </button>
+                        <button class="btn btn--glass btn--sm interactive-btn" id="loadSample">
+                            <span class="btn-icon">📋</span>
+                            Sample Text
+                        </button>
+                        <label class="btn btn--glass btn--sm interactive-btn file-upload-btn">
+                            <span class="btn-icon">📁</span>
+                            Upload .txt
+                            <input type="file" id="fileInput" accept=".txt" hidden>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Control Panel -->
+            <section class="control-panel glass-card animate-on-load" data-delay="600">
+                <h3><span class="icon">⚙️</span>AI Settings</h3>
+                
+                <!-- Summarization Type -->
+                <div class="form-group">
+                    <label class="form-label">Summarization Model</label>
+                    <div class="radio-group">
+                        <label class="radio-option glass-option">
+                            <input type="radio" name="summaryType" value="extractive" checked>
+                            <span class="radio-custom"></span>
+                            <span class="radio-label">
+                                <strong>Extractive AI</strong>
+                                <small>Extract key sentences from original content</small>
+                            </span>
+                        </label>
+                        <label class="radio-option glass-option">
+                            <input type="radio" name="summaryType" value="abstractive">
+                            <span class="radio-custom"></span>
+                            <span class="radio-label">
+                                <strong>Abstractive AI</strong>
+                                <small>Generate new intelligent summary text</small>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Summary Length -->
+                <div class="form-group">
+                    <label class="form-label">Summary Length: <span id="lengthValue" class="accent-text">30%</span></label>
+                    <div class="slider-container">
+                        <input type="range" id="summaryLength" min="10" max="70" value="30" class="slider modern-slider">
+                        <div class="slider-track"></div>
+                        <div class="slider-fill"></div>
+                    </div>
+                    <div class="slider-labels">
+                        <span>Brief (10%)</span>
+                        <span>Detailed (70%)</span>
+                    </div>
+                </div>
+
+                <!-- Advanced Options -->
+                <details class="advanced-options glass-expandable">
+                    <summary class="advanced-summary">
+                        <span class="icon">🔬</span>
+                        Advanced AI Options
+                        <span class="chevron">▼</span>
+                    </summary>
+                    <div class="advanced-content">
+                        <div class="form-group">
+                            <label class="form-label" for="maxSentences">Max Sentences (Extractive)</label>
+                            <input type="number" id="maxSentences" class="form-control glass-input" value="5" min="1" max="20">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="focusKeywords">Focus Keywords (optional)</label>
+                            <input type="text" id="focusKeywords" class="form-control glass-input" placeholder="Enter keywords separated by commas">
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Generate Button -->
+                <button class="btn btn--primary btn--lg btn--full-width generate-btn" id="generateSummary">
+                    <span class="btn-content">
+                        <span class="btn-icon">🚀</span>
+                        <span class="btn-text">Generate AI Summary</span>
+                    </span>
+                    <span class="loading-spinner hidden"></span>
+                    <div class="btn-glow"></div>
+                </button>
+
+                <!-- Progress Bar -->
+                <div class="progress-container hidden" id="progressContainer">
+                    <div class="progress-bar modern-progress">
+                        <div class="progress-fill" id="progressFill"></div>
+                        <div class="progress-glow"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">Processing...</div>
+                </div>
+            </section>
+
+            <!-- Output Section -->
+            <section class="output-panel glass-card animate-on-load" data-delay="800">
+                <div class="panel-header">
+                    <h3><span class="icon">✨</span>AI Summary</h3>
+                    <div class="output-stats hidden" id="outputStats">
+                        <div class="stat glass-stat">
+                            <span class="stat-value" id="originalLength">0</span>
+                            <span class="stat-label">Original</span>
+                        </div>
+                        <div class="stat glass-stat">
+                            <span class="stat-value" id="summaryLengthStat">0</span>
+                            <span class="stat-label">Summary</span>
+                        </div>
+                        <div class="stat glass-stat accent-stat">
+                            <span class="stat-value" id="compressionRatio">0%</span>
+                            <span class="stat-label">Compressed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="output-area">
+                    <div class="summary-display" id="summaryOutput">
+                        <div class="placeholder-content">
+                            <div class="placeholder-icon">
+                                <div class="ai-brain">
+                                    <div class="brain-pulse"></div>
+                                    🧠
+                                </div>
+                            </div>
+                            <h4>Your AI-generated summary will appear here</h4>
+                            <p>Enter text and click "Generate AI Summary" to experience intelligent summarization</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="output-controls hidden" id="outputControls">
+                    <div class="button-group">
+                        <button class="btn btn--glass btn--sm interactive-btn" id="copySummary">
+                            <span class="btn-icon">📋</span>
+                            Copy Summary
+                        </button>
+                        <button class="btn btn--glass btn--sm interactive-btn" id="downloadSummary">
+                            <span class="btn-icon">💾</span>
+                            Download
+                        </button>
+                        <button class="btn btn--glass btn--sm interactive-btn" id="clearOutput">
+                            <span class="btn-icon">🗑️</span>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status Messages -->
+                <div class="status-messages" id="statusMessages"></div>
+            </section>
+        </main>
+
+        <!-- Sample Text Modal -->
+        <div class="modal hidden" id="sampleModal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content glass-modal">
+                <div class="modal-header">
+                    <h3><span class="icon">📚</span>Choose Sample Text</h3>
+                    <button class="modal-close interactive-btn" id="closeSampleModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="sample-options">
+                        <button class="sample-btn glass-option" data-sample="news">
+                            <div class="sample-icon">🌍</div>
+                            <div class="sample-content">
+                                <h4>Climate Change Research</h4>
+                                <p>700 words • Environmental impact and global weather patterns</p>
+                            </div>
+                        </button>
+                        <button class="sample-btn glass-option" data-sample="tech">
+                            <div class="sample-icon">🤖</div>
+                            <div class="sample-content">
+                                <h4>AI Technology Report</h4>
+                                <p>300 words • Machine learning and AI developments</p>
+                            </div>
+                        </button>
+                        <button class="sample-btn glass-option" data-sample="academic">
+                            <div class="sample-icon">📊</div>
+                            <div class="sample-content">
+                                <h4>Market Analysis</h4>
+                                <p>500 words • Business trends and market insights</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
